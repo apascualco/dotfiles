@@ -52,8 +52,9 @@ cd ~/.dotfiles
   ```
 
 - **Tooling de Neovim** → además del LSP (mason), `Brewfile` incluye binarios
-  de formatter/linter usados por `conform.nvim` (prettier, stylua, black,
-  isort, buf). `install.sh` instala también `gofumpt` y `goimports`.
+  de formatter/linter usados por `conform.nvim` (prettier, stylua, buf).
+  Python usa `ruff`, que instala mason. `install.sh` instala también
+  `gofumpt`, `goimports`, `cargo-llvm-cov` y `cargo-machete`.
 
 ## Permisos manuales en macOS (Rectangle + Espanso)
 
@@ -109,6 +110,23 @@ Pon ahí tokens, claves y rutas privadas:
 
 - `~/.local_zshrc`
 - `~/.local_zshrc_alternative`
+
+Antes de cada commit, `.githooks/pre-commit` busca claves con `gitleaks` y
+cancela el commit si encuentra alguna. `install.sh` lo activa; a mano:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+## Comprobaciones
+
+```bash
+./scripts/check.sh
+```
+
+Revisa la sintaxis de los scripts, el formato de Lua, que no haya claves ni
+rutas personales fijas, y ejecuta las pruebas de Neovim (`tests/nvim/run.lua`).
+GitHub Actions lanza lo mismo en cada push a `main` y en cada pull request.
 
 ## Actualizar el Brewfile
 

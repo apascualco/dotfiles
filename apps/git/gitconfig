@@ -3,7 +3,7 @@
 	email = apascualco@gmail.com
 
 [core]
-	excludesfile = /Users/apascualco/.gitignore_global
+	excludesfile = ~/.gitignore_global
 	editor = nvim
 
 [init]

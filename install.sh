@@ -48,6 +48,20 @@ function install_go_tooling() {
 	fi
 }
 
+function install_rust_tooling() {
+	export PATH="$HOME/.cargo/bin:$PATH"
+	command -v cargo >/dev/null 2>&1 || return 0
+	command -v cargo-llvm-cov >/dev/null 2>&1 || cargo install --locked cargo-llvm-cov
+	command -v cargo-machete >/dev/null 2>&1 || cargo install --locked cargo-machete
+	if command -v rustup >/dev/null 2>&1; then
+		rustup component add llvm-tools-preview
+	fi
+}
+
+function enable_git_hooks() {
+	git -C "$SCRIPT_DIR" config core.hooksPath .githooks
+}
+
 function create_symlinks() {
 	# Back up any pre-existing real file/dir (or stale symlink) before linking, so
 	# re-running on a machine that already has dotfiles never destroys them silently.
@@ -186,6 +200,16 @@ echo
 echo "🎁 Final steps (rust)"
 echo "-------------------------------------------------"
 last_executions
+echo
+
+echo "🦀 Installing Rust tooling (cargo-llvm-cov/cargo-machete)"
+echo "-------------------------------------------------"
+install_rust_tooling
+echo
+
+echo "🛡️  Enabling git hooks (gitleaks)"
+echo "-------------------------------------------------"
+enable_git_hooks
 echo
 
 echo "🔎 Verifying Brewfile dependencies"

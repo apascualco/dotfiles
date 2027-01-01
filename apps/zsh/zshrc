@@ -271,7 +271,7 @@ sEN() {
 }
 
 # opencode
-export PATH=/Users/apascualco/.opencode/bin:$PATH
+export PATH="$HOME/.opencode/bin:$PATH"
 
 # Ghostty shell integration (manual source — p10k instant prompt blocks auto-injection)
 if [[ -n "$GHOSTTY_RESOURCES_DIR" && -z "$TMUX" ]]; then
