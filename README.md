@@ -1,6 +1,33 @@
 # dotfiles
 
-Configuración de macOS: **zsh** (oh-my-zsh + powerlevel10k), **Neovim**, **tmux**, **git** y **Ghostty**.
+[![check](https://github.com/apascualco/dotfiles/actions/workflows/check.yml/badge.svg)](https://github.com/apascualco/dotfiles/actions/workflows/check.yml)
+
+Mi entorno de desarrollo en macOS: terminal, editor y programas, instalados con
+una sola orden y comprobados en cada cambio.
+
+| | |
+|---|---|
+| **Terminal** | Ghostty, zsh (oh-my-zsh + powerlevel10k) y tmux |
+| **Editor** | Neovim con LSP, tests y debug para Go, Rust, Python y Java |
+| **Programas** | Homebrew, con todo declarado en el [`Brewfile`](./Brewfile) |
+| **Teclado** | Espanso (snippets) y Rectangle (ventanas) |
+| **Tema** | Catppuccin, claro u oscuro según macOS |
+
+```console
+$ dots doctor
+ok    links
+ok    git email
+ok    secret check before each commit
+ok    tmux plugins
+ok    nvim plugins
+ok    Brewfile
+
+Everything is fine.
+```
+
+**Contenido:** [Instalación](#instalación) · [`dots`](#mantenimiento-dots) ·
+[Qué hace](#qué-hace) · [Permisos](#permisos-manuales-en-macos-rectangle--espanso) ·
+[Secrets](#secrets--configuración-local) · [Comprobaciones](#comprobaciones)
 
 ## Instalación
 
@@ -20,10 +47,22 @@ cd ~/.dotfiles
 
 `install.sh` es **idempotente**: puedes re-ejecutarlo sin romper nada (solo instala/clona lo que falte).
 
+## Mantenimiento: `dots`
+
+| Orden | Qué hace |
+|---|---|
+| `dots doctor` | Dice qué falta o está roto, sin cambiar nada |
+| `dots update` | Baja los cambios y actualiza programas y plugins |
+| `dots check` | Lanza las comprobaciones del repo |
+| `dots macos` | Compara tus ajustes de macOS con los del repo |
+| `dots macos apply` | Aplica los del repo (Dock, Finder, teclado y ratón) |
+
+No se llama `dot` porque ese comando es de Graphviz y PlantUML lo necesita.
+
 ## Qué hace
 
 - **Homebrew** → instala todo lo declarado en [`Brewfile`](./Brewfile) vía `brew bundle`.
-- **Runtimes** → sdkman (Java), gvm (Go), rustup (Rust).
+- **Runtimes** → Homebrew (Go, Python), sdkman (Java), rustup (Rust).
 - **zsh** → oh-my-zsh + powerlevel10k + plugins (`zsh-syntax-highlighting`, `zsh-autosuggestions`, `zsh-completions`).
 - **Symlinks** (apuntan al repo: editar aquí = editar la config viva):
 
@@ -124,16 +163,6 @@ cancela el commit si encuentra alguna. `install.sh` lo activa; a mano:
 ```bash
 git config core.hooksPath .githooks
 ```
-
-## Mantenimiento: `dots`
-
-| Orden | Qué hace |
-|---|---|
-| `dots doctor` | Dice qué falta o está roto, sin cambiar nada |
-| `dots update` | Baja los cambios y actualiza programas y plugins |
-| `dots check` | Lanza las comprobaciones del repo |
-
-No se llama `dot` porque ese comando es de Graphviz y PlantUML lo necesita.
 
 ## Comprobaciones
 

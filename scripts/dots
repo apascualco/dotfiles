@@ -121,8 +121,9 @@ case "${1:-}" in
 doctor) doctor ;;
 update) update ;;
 check) "${ROOT}/scripts/check.sh" ;;
+macos) "${ROOT}/scripts/macos.sh" "${2:-check}" ;;
 *)
-	echo "Usage: dots doctor | update | check"
+	echo "Usage: dots doctor | update | check | macos [check | apply]"
 	[[ "${1:-}" =~ ^(|-h|--help|help)$ ]]
 	;;
 esac

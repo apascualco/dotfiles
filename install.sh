@@ -14,11 +14,6 @@ function install_java() {
 	[[ -d "$HOME/.sdkman" ]] || curl -s "https://get.sdkman.io" | bash
 }
 
-function install_gvm_go() {
-	[[ -s "$HOME/.gvm/scripts/gvm" ]] || \
-		bash < <(curl -s -S -L https://raw.githubusercontent.com/moovweb/gvm/master/binscripts/gvm-installer)
-}
-
 function install_and_configure_zsh() {
 	if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
 		sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
@@ -160,10 +155,9 @@ echo "-------------------------------------------------"
 install_apps_with_brew
 echo
 
-echo "⚡ Installing language runtimes (sdkman/java, gvm/go)!"
+echo "⚡ Installing Java runtime manager (sdkman)"
 echo "-------------------------------------------------"
 install_java
-install_gvm_go
 echo
 
 echo "💻 Configuring ZSH (oh-my-zsh + powerlevel10k + plugins)"
@@ -233,6 +227,7 @@ echo "   activa Rectangle y Espanso."
 echo "   Sin ese permiso Rectangle no puede mover ventanas y espanso no"
 echo "   expande texto (arrancan, pero no hacen nada)."
 echo "   Después: open -a Rectangle && espanso start"
+echo "   Para copiar los ajustes de macOS (Dock, Finder, teclado): dots macos apply"
 echo
 
 echo "✅ Done. Abre una nueva terminal para cargar la configuración."
