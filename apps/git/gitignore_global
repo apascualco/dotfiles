@@ -44,6 +44,7 @@ build/
 # Personal
 .alberto/
 .env
+.env.local
 
 **/.claude/settings.local.json
 

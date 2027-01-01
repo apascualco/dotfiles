@@ -6,6 +6,17 @@ return {
 			vim.g.rustaceanvim = {
 				tools = { executor = "toggleterm", test_executor = "neotest" },
 				server = {
+					settings = function(root, default_settings)
+						local settings = require("rustaceanvim.config.server").load_rust_analyzer_settings(
+							root,
+							{ default_settings = default_settings }
+						)
+						local overrides = require("apascualco.lang.rust.project").analyzer_settings(root)
+						if overrides then
+							settings = vim.tbl_deep_extend("force", settings, { ["rust-analyzer"] = overrides })
+						end
+						return settings
+					end,
 					default_settings = {
 						["rust-analyzer"] = {
 							cargo = { features = "all", buildScripts = { enable = true } },

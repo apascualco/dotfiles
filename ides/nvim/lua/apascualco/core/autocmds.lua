@@ -145,3 +145,11 @@ vim.api.nvim_create_autocmd("FileType", {
 		)
 	end,
 })
+
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
+	group = augroup("EnvFilesWithoutUndoHistory", { clear = true }),
+	pattern = ".env*",
+	callback = function(ev)
+		vim.bo[ev.buf].undofile = false
+	end,
+})

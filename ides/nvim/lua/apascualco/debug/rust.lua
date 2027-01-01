@@ -1,5 +1,6 @@
 local dap = require("dap")
 local dapUtils = require("dap.utils")
+local cargo = require("apascualco.lang.rust.cargo")
 
 local codelldb_bin = vim.fn.stdpath("data") .. "/mason/bin/codelldb"
 
@@ -12,41 +13,19 @@ dap.adapters.codelldb = {
 	},
 }
 
-local function cargo_executables(build_args, want_test, on_done)
-	local cmd = { "cargo", "build", "--message-format=json" }
-	vim.list_extend(cmd, build_args or {})
-	local spawned = pcall(vim.system, cmd, { text = true }, function(res)
-		local exes = {}
-		if res.code == 0 then
-			for line in (res.stdout or ""):gmatch("[^\n]+") do
-				local ok, msg = pcall(vim.json.decode, line)
-				if
-					ok
-					and type(msg) == "table"
-					and msg.reason == "compiler-artifact"
-					and msg.executable
-					and msg.executable ~= vim.NIL
-				then
-					local is_test = msg.profile ~= nil and msg.profile.test == true
-					if want_test == is_test then
-						table.insert(exes, msg.executable)
-					end
-				end
-			end
-		end
-		local code, stderr = res.code, res.stderr
-		vim.schedule(function()
-			if code ~= 0 then
-				vim.notify("[rust dap] cargo build falló:\n" .. (stderr or ""), vim.log.levels.ERROR)
-			end
-			on_done(exes)
-		end)
-	end)
-	if not spawned then
-		vim.schedule(function()
-			vim.notify("[rust dap] no se pudo ejecutar `cargo` (¿está en el PATH?)", vim.log.levels.ERROR)
-			on_done({})
-		end)
+local function choose(exes, prompt, on_choice)
+	if #exes == 0 then
+		vim.notify("[rust dap] no se encontró ningún ejecutable", vim.log.levels.ERROR)
+		on_choice(nil)
+	elseif #exes == 1 then
+		on_choice(exes[1])
+	else
+		vim.ui.select(exes, {
+			prompt = prompt,
+			format_item = function(p)
+				return vim.fn.fnamemodify(p, ":t")
+			end,
+		}, on_choice)
 	end
 end
 
@@ -54,25 +33,35 @@ local function rust_program(build_args, want_test)
 	return function()
 		return coroutine.create(function(dap_co)
 			vim.notify("[rust dap] cargo build…", vim.log.levels.INFO)
-			cargo_executables(build_args, want_test, function(exes)
-				if #exes == 0 then
-					vim.notify("[rust dap] no se encontró ningún ejecutable", vim.log.levels.ERROR)
-					coroutine.resume(dap_co, dap.ABORT)
-				elseif #exes == 1 then
-					coroutine.resume(dap_co, exes[1])
-				else
-					vim.ui.select(exes, {
-						prompt = "Binario a depurar:",
-						format_item = function(p)
-							return vim.fn.fnamemodify(p, ":t")
-						end,
-					}, function(choice)
-						coroutine.resume(dap_co, choice or dap.ABORT)
-					end)
-				end
+			cargo.executables({ args = build_args, test = want_test, cwd = cargo.root() }, function(exes)
+				choose(exes, "Binario a depurar:", function(choice)
+					coroutine.resume(dap_co, choice or dap.ABORT)
+				end)
 			end)
 		end)
 	end
+end
+
+local function remote_target()
+	return coroutine.create(function(dap_co)
+		local function done(path)
+			coroutine.resume(dap_co, (path and path ~= "") and { 'target create "' .. path .. '"' } or dap.ABORT)
+		end
+		local root = cargo.root()
+		local debug_dir = cargo.target_dir(root) .. "/debug/"
+		local candidates = {}
+		for _, bin in ipairs(cargo.binaries(root) or {}) do
+			local path = debug_dir .. (bin.kind == "example" and "examples/" or "") .. bin.name
+			if vim.fn.filereadable(path) == 1 then
+				table.insert(candidates, path)
+			end
+		end
+		if #candidates > 0 then
+			choose(candidates, "Binario local con símbolos:", done)
+			return
+		end
+		vim.ui.input({ prompt = "Binario local con símbolos: ", default = debug_dir, completion = "file" }, done)
+	end)
 end
 
 dap.configurations.rust = {
@@ -100,5 +89,15 @@ dap.configurations.rust = {
 		request = "attach",
 		pid = dapUtils.pick_process,
 		args = {},
+	},
+	{
+		name = "Attach: lldb-server en Docker (:2345)",
+		type = "codelldb",
+		request = "launch",
+		targetCreateCommands = remote_target,
+		processCreateCommands = { "gdb-remote 127.0.0.1:2345" },
+		sourceMap = function()
+			return { ["/app"] = cargo.workspace_root(cargo.root()) }
+		end,
 	},
 }

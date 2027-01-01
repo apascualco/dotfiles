@@ -79,8 +79,63 @@ dapui.setup({
 			position = "left",
 			size = 40,
 		},
-		{ elements = { { id = "repl", size = 1.0 } }, position = "bottom", size = 15 },
+		{
+			elements = { { id = "repl", size = 0.5 }, { id = "terminal", size = 0.5 } },
+			position = "bottom",
+			size = 15,
+		},
 	},
+})
+
+local shell
+
+local function shell_cwd()
+	local session = dap.session()
+	local cwd = session and session.config and session.config.cwd
+	if type(cwd) == "string" and vim.fn.isdirectory(cwd) == 1 then
+		return cwd
+	end
+	return vim.fn.getcwd()
+end
+
+local function shell_buffer()
+	if shell and vim.api.nvim_buf_is_valid(shell) then
+		return shell
+	end
+	local buf = vim.api.nvim_create_buf(false, true)
+	local cwd = shell_cwd()
+	vim.api.nvim_buf_call(buf, function()
+		vim.fn.jobstart(vim.o.shell, {
+			term = true,
+			cwd = cwd,
+			on_exit = function()
+				if shell == buf then
+					shell = nil
+				end
+			end,
+		})
+	end)
+	vim.api.nvim_create_autocmd("BufEnter", {
+		buffer = buf,
+		callback = function()
+			vim.schedule(function()
+				if vim.api.nvim_get_current_buf() == buf and vim.fn.mode() == "n" then
+					vim.cmd.startinsert()
+				end
+			end)
+		end,
+	})
+	shell = buf
+	return buf
+end
+
+dapui.register_element("terminal", {
+	render = function() end,
+	buffer = shell_buffer,
+	allow_without_session = true,
+	float_defaults = function()
+		return { width = 120, height = 25, enter = true }
+	end,
 })
 dap.listeners.after.event_initialized["dapui_config"] = function()
 	dapui.open()

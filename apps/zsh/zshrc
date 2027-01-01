@@ -249,9 +249,9 @@ alias tka='tmux kill-server'
 # ============================================================================
 # ALIASES - File Listing (eza)
 # ============================================================================
-alias ls='eza --color=always --group-directories-first --icons -F'
-alias ll='eza -lh --group-directories-first --icons -F'
-alias la='eza -lha --group-directories-first --icons -F'
+alias ls='eza --color=always --group-directories-first --icons --classify=auto'
+alias ll='eza -lh --group-directories-first --icons --classify=auto'
+alias la='eza -lha --group-directories-first --icons --classify=auto'
 alias lt='eza -T -L 2 --icons --color=always'
 
 alias kc='killall claude'

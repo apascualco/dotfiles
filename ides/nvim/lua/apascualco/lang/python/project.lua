@@ -108,11 +108,18 @@ function M.run_file()
 	local python = vim.fn.shellescape(M.python_path(root))
 	local module, cwd = M.module_target(file)
 	local runner = require("apascualco.util.runner")
+	local dotenv = require("apascualco.util.env")
+	local prefix = dotenv.source(dotenv.find(file, root))
 	if module then
-		runner.run(cwd, runner.join({ python, "-m", module }))
+		runner.run(cwd, runner.join({ prefix, python, "-m", module }))
 	else
-		runner.run(root, runner.join({ python, vim.fn.shellescape(file) }))
+		runner.run(root, runner.join({ prefix, python, vim.fn.shellescape(file) }))
 	end
+end
+
+function M.env_file(bufnr)
+	local file = vim.api.nvim_buf_get_name(bufnr)
+	return require("apascualco.util.env").path(file, M.root(bufnr) or vim.fs.dirname(file))
 end
 
 function M.debug_file()
@@ -122,6 +129,7 @@ function M.debug_file()
 	end
 	local root = project_root()
 	local module, cwd = M.module_target(file)
+	local dotenv = require("apascualco.util.env")
 	require("lazy").load({ plugins = { "nvim-dap-python" } })
 	local config = {
 		type = "python",
@@ -131,6 +139,7 @@ function M.debug_file()
 		console = "integratedTerminal",
 		justMyCode = false,
 		pythonPath = M.python_path(root),
+		env = dotenv.vars(dotenv.find(file, root)),
 	}
 	if module then
 		config.module = module

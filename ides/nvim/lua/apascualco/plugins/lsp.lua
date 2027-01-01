@@ -59,7 +59,9 @@ return {
 				scss = { "prettier" },
 				lua = { "stylua" },
 				python = { "ruff_organize_imports", "ruff_format" },
-				rust = { "rustfmt" },
+				rust = function(bufnr)
+					return require("apascualco.lang.rust.project").formatters(bufnr)
+				end,
 				proto = { "buf" },
 				["buf-config"] = { "prettier" },
 			},

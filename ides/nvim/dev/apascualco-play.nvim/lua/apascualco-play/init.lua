@@ -56,7 +56,8 @@ local defaults = {
 		rust = {
 			{ buttons = { "run", "debug" }, patterns = { "^fn%s+main%s*%(", "^async%s+fn%s+main%s*%(" } },
 			{ buttons = { "file" }, patterns = { "^%s*mod%s+tests%f[%W]" }, first = true },
-			{ buttons = { "test" }, patterns = { "^%s*#%[test%]", "^%s*#%[tokio::test" }, annotation = true },
+			{ buttons = { "file" }, first_line = true, requires = "^#%[[%w_:]*test%f[%W]" },
+			{ buttons = { "test" }, patterns = { "^%s*#%[[%w_:]*test%f[%W]", "^%s*#%[bench%]" }, annotation = true },
 		},
 	},
 	env = {},

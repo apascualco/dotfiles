@@ -1,6 +1,7 @@
 local M = {}
 
-function M.run(cwd, command)
+function M.run(cwd, command, opts)
+	opts = opts or {}
 	local terminal = require("toggleterm.terminal")
 	local id = vim.fn.len(terminal.get_all()) + 1
 	terminal.Terminal
@@ -9,9 +10,15 @@ function M.run(cwd, command)
 			direction = "horizontal",
 			close_on_exit = false,
 			count = id,
+			env = opts.env and next(opts.env) and opts.env or nil,
 			on_exit = function(_, _, code)
 				local level = code == 0 and vim.log.levels.INFO or vim.log.levels.WARN
-				vim.notify(command .. " [" .. id .. "] exited with code " .. code, level)
+				vim.notify((opts.label or command) .. " [" .. id .. "] exited with code " .. code, level)
+				if opts.on_exit then
+					vim.schedule(function()
+						opts.on_exit(code)
+					end)
+				end
 			end,
 		})
 		:toggle()

@@ -143,6 +143,8 @@ end
 
 local M = {}
 
+M.root_dir = root_dir
+
 function M.attach(bufnr)
 	require("jdtls").start_or_attach(config(bufnr), { dap = { hotcodereplace = "auto" } }, { bufnr = bufnr })
 end

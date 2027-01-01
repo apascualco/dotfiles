@@ -83,18 +83,6 @@ local function launch_env(dir, project_roots)
 	end
 end
 
-local function parse_env_file(path)
-	local env = {}
-	for line in io.lines(path) do
-		line = line:gsub("^%s*export%s+", "")
-		local key, value = line:match("^%s*([%w_]+)%s*=%s*(.*)$")
-		if key then
-			env[key] = value:gsub('^"(.*)"$', "%1"):gsub("^'(.*)'$", "%1")
-		end
-	end
-	return env
-end
-
 local function resolve_env(dir, project_roots)
 	local env = launch_env(dir, project_roots)
 	if env then
@@ -103,7 +91,7 @@ local function resolve_env(dir, project_roots)
 	local top = project_roots[1]
 	local file = vim.fs.find(".env.local", { upward = true, path = dir, stop = vim.fs.dirname(top) })[1]
 	if file then
-		return { vars = parse_env_file(file), file = file }
+		return { vars = require("apascualco.util.env").vars(file) or {}, file = file }
 	end
 	return { vars = {} }
 end
@@ -166,9 +154,6 @@ function M.run()
 	pick("Run main.go", function(main, dir, env, cwd)
 		local exports = {}
 		local inline = vim.tbl_extend("force", env.defaults or {}, env.file and {} or env.vars)
-		for k, v in pairs(inline) do
-			table.insert(exports, "export " .. k .. "=" .. vim.fn.shellescape(v))
-		end
 		if env.file then
 			table.insert(exports, "set -a && source " .. vim.fn.shellescape(env.file) .. " && set +a")
 		end
@@ -183,6 +168,7 @@ function M.run()
 				direction = "horizontal",
 				close_on_exit = false,
 				count = id,
+				env = next(inline) and inline or nil,
 				on_exit = function(_, _, code)
 					local level = code == 0 and vim.log.levels.INFO or vim.log.levels.WARN
 					vim.notify("Go run [" .. id .. "] exited with code " .. code, level)

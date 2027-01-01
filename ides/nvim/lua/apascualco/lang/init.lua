@@ -73,7 +73,32 @@ function M.setup(bufnr, spec)
 	end
 end
 
-local generate_keys = { "A", "E", "M", "R", "V", "c", "e", "f", "g", "h", "i", "j", "m", "o", "p", "s", "v", "x", "y" }
+local generate_keys = {
+	"A",
+	"D",
+	"E",
+	"J",
+	"R",
+	"S",
+	"V",
+	"c",
+	"d",
+	"e",
+	"f",
+	"g",
+	"h",
+	"i",
+	"j",
+	"m",
+	"o",
+	"p",
+	"r",
+	"s",
+	"u",
+	"v",
+	"x",
+	"y",
+}
 
 local function unavailable(desc)
 	return function()
@@ -106,6 +131,9 @@ end
 function M.neotest_args(path, args)
 	if vim.bo.filetype == "go" then
 		return require("apascualco.lang.go.project").neotest_args(path, args)
+	end
+	if vim.bo.filetype == "rust" then
+		return require("apascualco.lang.rust.project").neotest_args(path, args)
 	end
 	return args or {}
 end

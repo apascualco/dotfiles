@@ -40,10 +40,25 @@ local function escaped(paths)
 	return table.concat(vim.tbl_map(vim.fn.shellescape, paths or {}), ":")
 end
 
+function M.env_file(bufnr)
+	local root = require("apascualco.lang.java.jdtls").root_dir(bufnr)
+	return require("apascualco.util.env").path(vim.api.nvim_buf_get_name(bufnr), root)
+end
+
+local function current_env_file()
+	local file = vim.api.nvim_buf_get_name(0)
+	if file == "" then
+		return nil
+	end
+	return require("apascualco.util.env").find(file, require("apascualco.lang.java.jdtls").root_dir(0))
+end
+
 function M.run()
+	local env_file = current_env_file()
 	pick("Run main class", function(config)
 		local runner = require("apascualco.util.runner")
 		local command = runner.join({
+			require("apascualco.util.env").source(env_file),
 			vim.fn.shellescape(config.javaExec or "java"),
 			config.vmArgs,
 			#(config.modulePaths or {}) > 0 and ("--module-path " .. escaped(config.modulePaths)) or nil,
@@ -55,7 +70,11 @@ function M.run()
 end
 
 function M.debug()
+	local vars = require("apascualco.util.env").vars(current_env_file())
 	pick("Debug main class", function(config)
+		if vars then
+			config.env = vim.tbl_extend("force", config.env or {}, vars)
+		end
 		require("dap").run(config)
 	end)
 end
