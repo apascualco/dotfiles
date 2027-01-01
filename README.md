@@ -111,6 +111,13 @@ Pon ahí tokens, claves y rutas privadas:
 - `~/.local_zshrc`
 - `~/.local_zshrc_alternative`
 
+Tu email de git va en `~/.local_gitconfig`, tampoco versionado. Sin él, git no
+deja hacer commits:
+
+```bash
+git config --file ~/.local_gitconfig user.email tu@email
+```
+
 Antes de cada commit, `.githooks/pre-commit` busca claves con `gitleaks` y
 cancela el commit si encuentra alguna. `install.sh` lo activa; a mano:
 

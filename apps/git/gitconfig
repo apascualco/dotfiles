@@ -1,6 +1,9 @@
 [user]
 	name = apascualco
-	email = apascualco@gmail.com
+	useConfigOnly = true
+
+[include]
+	path = ~/.local_gitconfig
 
 [core]
 	excludesfile = ~/.gitignore_global

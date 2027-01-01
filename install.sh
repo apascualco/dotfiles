@@ -58,6 +58,13 @@ function install_rust_tooling() {
 	fi
 }
 
+function configure_git_identity() {
+	local file="${HOME}/.local_gitconfig"
+	git config --file "$file" user.email >/dev/null 2>&1 && return 0
+	echo "  ⚠️  Falta tu email de git. Ejecuta:"
+	echo "     git config --file ~/.local_gitconfig user.email tu@email"
+}
+
 function enable_git_hooks() {
 	git -C "$SCRIPT_DIR" config core.hooksPath .githooks
 }
@@ -210,6 +217,11 @@ echo
 echo "🛡️  Enabling git hooks (gitleaks)"
 echo "-------------------------------------------------"
 enable_git_hooks
+echo
+
+echo "👤 Checking git identity"
+echo "-------------------------------------------------"
+configure_git_identity
 echo
 
 echo "🔎 Verifying Brewfile dependencies"
