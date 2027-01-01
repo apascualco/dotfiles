@@ -17,6 +17,18 @@ export GOBIN="$GOPATH/bin"
 export SDKMAN_DIR="$HOME/.sdkman"
 
 # ============================================================================
+# FZF CONFIGURATION
+# ============================================================================
+export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range :500 {}' --preview-window=right:60%:wrap"
+export FZF_ALT_C_OPTS="--preview 'ls -la --color=always {}' --preview-window=right:60%:wrap"
+export FZF_CTRL_R_OPTS="--preview 'echo {}' --preview-window=down:40%:wrap"
+
+# ============================================================================
+# EZA CONFIGURATION
+# ============================================================================
+export EZA_CONFIG_DIR="$HOME/Library/Application Support/eza"
+
+# ============================================================================
 # PATH CONFIGURATION
 # ============================================================================
 # Dedupe PATH automatically: re-sourcing ~/.zshrc (rr/lsource/esource) no longer
@@ -60,6 +72,11 @@ export PATH="/usr/local/bin:$PATH"
 # Pin Homebrew's 3.12 as the default python3/pip3 — must stay AFTER /usr/local/bin,
 # which still holds stale system-3.9 pip shims (pip / pip3 / pip3.9).
 [[ -d /opt/homebrew/opt/python@3.12/libexec/bin ]] && export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$PATH"
+# Removed: system-Python-3.9 user bin ($HOME/Library/Python/3.9/bin). CLIs migrated to pipx on 3.12.
+# (mlx-lm is no longer installed there; to restore on 3.12: pipx install mlx-lm)
+
+# opencode
+export PATH="$HOME/.opencode/bin:$PATH"
 
 # ============================================================================
 # POWERLEVEL10K INSTANT PROMPT
@@ -95,10 +112,10 @@ plugins=(
   dirhistory
   jsontools
   encode64
-  zsh-syntax-highlighting
   zsh-autosuggestions
   zsh-completions
   fzf
+  zsh-syntax-highlighting
 )
 
 source $ZSH/oh-my-zsh.sh
@@ -106,6 +123,7 @@ source $ZSH/oh-my-zsh.sh
 # ============================================================================
 # POWERLEVEL10K CONFIGURATION
 # ============================================================================
+# To customize prompt, run `p10k configure` or edit ~/.dotfiles/apps/zsh/p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 # ============================================================================
@@ -143,24 +161,6 @@ if (( $+commands[kubectl] )); then
 fi
 
 # ============================================================================
-# OPTIONAL PRIVATE CONFIGURATION
-# ============================================================================
-[[ -f ~/.local_zshrc ]] && source ~/.local_zshrc
-[[ -f ~/.local_zshrc_alternative ]] && source ~/.local_zshrc_alternative
-
-# ============================================================================
-# FZF CONFIGURATION
-# ============================================================================
-export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range :500 {}' --preview-window=right:60%:wrap"
-export FZF_ALT_C_OPTS="--preview 'ls -la --color=always {}' --preview-window=right:60%:wrap"
-export FZF_CTRL_R_OPTS="--preview 'echo {}' --preview-window=down:40%:wrap"
-
-# ============================================================================
-# EZA CONFIGURATION
-# ============================================================================
-export EZA_CONFIG_DIR="$HOME/Library/Application Support/eza"
-
-# ============================================================================
 # ALIASES - Docker
 # ============================================================================
 alias di='docker images'
@@ -172,6 +172,7 @@ alias drc='docker rm $(docker ps -a -q)'
 # ALIASES - Shell Configuration
 # ============================================================================
 alias lsource='source ~/.zshrc'
+alias rr='source ~/.zshrc'
 alias esource='nvim ~/.zshrc'
 
 # ============================================================================
@@ -198,6 +199,7 @@ alias n='nvim .'
 alias claudes='claude --dangerously-skip-permissions --brief --effort high --model claude-sonnet-5'
 alias claudesx='claude --dangerously-skip-permissions --brief --effort max --model claude-sonnet-5'
 alias claudex='claude --dangerously-skip-permissions --brief --effort max --model claude-opus-5'
+alias kc='killall claude'
 # Codex uses the model/provider in ~/.codex/config.toml; override effort only.
 alias codexs='codex --dangerously-bypass-approvals-and-sandbox -c model_reasoning_effort="high"'
 alias codexsx='codex --dangerously-bypass-approvals-and-sandbox -c model_reasoning_effort="xhigh"'
@@ -225,7 +227,6 @@ alias gss='git stash push -m'        # gss "description"
 alias gsl='git stash list'
 alias gsp='git stash pop'
 alias gsd='git stash drop'
-alias rr='source ~/.zshrc'
 
 # ============================================================================
 # ALIASES - System
@@ -254,11 +255,6 @@ alias ll='eza -lh --group-directories-first --icons --classify=auto'
 alias la='eza -lha --group-directories-first --icons --classify=auto'
 alias lt='eza -T -L 2 --icons --color=always'
 
-alias kc='killall claude'
-
-# To customize prompt, run `p10k configure` or edit ~/.dotfiles/apps/zsh/p10k.zsh.
-# (p10k is already sourced above via ~/.p10k.zsh, a symlink to that same file.)
-
 # ============================================================================
 # Text-to-Speech (edge-tts)
 # ============================================================================
@@ -270,14 +266,13 @@ sEN() {
   /Library/Developer/CommandLineTools/usr/bin/python3 -m edge_tts --text "$*" --voice en-GB-RyanNeural --write-media /tmp/tts.mp3 && afplay /tmp/tts.mp3
 }
 
-# opencode
-export PATH="$HOME/.opencode/bin:$PATH"
-
 # Ghostty shell integration (manual source — p10k instant prompt blocks auto-injection)
 if [[ -n "$GHOSTTY_RESOURCES_DIR" && -z "$TMUX" ]]; then
   source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
 fi
 
-
-# Removed: system-Python-3.9 user bin ($HOME/Library/Python/3.9/bin). CLIs migrated to pipx on 3.12.
-# (mlx-lm is no longer installed there; to restore on 3.12: pipx install mlx-lm)
+# ============================================================================
+# OPTIONAL PRIVATE CONFIGURATION
+# ============================================================================
+[[ -f ~/.local_zshrc ]] && source ~/.local_zshrc
+[[ -f ~/.local_zshrc_alternative ]] && source ~/.local_zshrc_alternative
