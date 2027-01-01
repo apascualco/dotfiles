@@ -1,0 +1,59 @@
+name: install
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/install.yml
+      - Brewfile
+      - brew.sh
+      - install.sh
+      - scripts/java.sh
+      - scripts/links.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install
+  cancel-in-progress: true
+
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      HOMEBREW_BUNDLE_MAS_SKIP: "803453959"
+      HOMEBREW_BUNDLE_CASK_SKIP: brave-browser chatgpt claude docker-desktop google-chrome obsidian ollama-app r-app rstudio spotify
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare a new home
+        run: |
+          cp -R "$GITHUB_WORKSPACE" ~/.dotfiles
+          mkdir -p "$RUNNER_TEMP/preinstalled"
+          for dir in ~/.cargo ~/.rustup; do
+            [[ ! -d "$dir" ]] || mv "$dir" "$RUNNER_TEMP/preinstalled/"
+          done
+          git config --file ~/.local_gitconfig user.email test@example.com
+      - name: Install
+        run: ~/.dotfiles/install.sh
+      - name: Install again
+        run: ~/.dotfiles/install.sh
+      - name: Install Neovim plugins
+        run: nvim --headless "+Lazy! restore" +qa
+      - name: Doctor
+        run: ~/.dotfiles/scripts/dots doctor
+      - name: Open a shell and check the tools
+        run: |
+          zsh -ic '
+            failed=0
+            for tool in java gradle kotlin go cargo node nvim tmux gremlins mongodump nb edge-tts jupytext cdk ncu mdbook gofumpt goimports cargo-llvm-cov cargo-machete dots; do
+              whence -p $tool >/dev/null || { echo "missing: $tool"; failed=1; }
+            done
+            java -version 2>&1 | grep -q "\"17\." || { echo "java is not 17"; failed=1; }
+            exit $failed
+          '
