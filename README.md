@@ -125,6 +125,16 @@ cancela el commit si encuentra alguna. `install.sh` lo activa; a mano:
 git config core.hooksPath .githooks
 ```
 
+## Mantenimiento: `dots`
+
+| Orden | Qué hace |
+|---|---|
+| `dots doctor` | Dice qué falta o está roto, sin cambiar nada |
+| `dots update` | Baja los cambios y actualiza programas y plugins |
+| `dots check` | Lanza las comprobaciones del repo |
+
+No se llama `dot` porque ese comando es de Graphviz y PlantUML lo necesita.
+
 ## Comprobaciones
 
 ```bash

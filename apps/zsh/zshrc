@@ -195,9 +195,9 @@ alias venvd='deactivate'
 # ============================================================================
 alias ctags="/opt/homebrew/bin/ctags"
 alias n='nvim .'
-alias claudes='claude --dangerously-skip-permissions --brief --effort high --model claude-sonnet-4-8'
-alias claudesx='claude --dangerously-skip-permissions --brief --effort max --model claude-sonnet-4-8'
-alias claudex='claude --dangerously-skip-permissions --brief --effort max --model claude-opus-4-8'
+alias claudes='claude --dangerously-skip-permissions --brief --effort high --model claude-sonnet-5'
+alias claudesx='claude --dangerously-skip-permissions --brief --effort max --model claude-sonnet-5'
+alias claudex='claude --dangerously-skip-permissions --brief --effort max --model claude-opus-5'
 # Codex uses the model/provider in ~/.codex/config.toml; override effort only.
 alias codexs='codex --dangerously-bypass-approvals-and-sandbox -c model_reasoning_effort="high"'
 alias codexsx='codex --dangerously-bypass-approvals-and-sandbox -c model_reasoning_effort="xhigh"'

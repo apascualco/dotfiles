@@ -1,0 +1,128 @@
+#!/bin/bash
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$(readlink "${BASH_SOURCE[0]}" || echo "${BASH_SOURCE[0]}")")/.." && pwd)"
+TMUX_PLUGINS="${HOME}/.tmux/plugins"
+NVIM_PLUGINS="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy"
+source "${ROOT}/scripts/links.sh"
+
+problems=0
+
+ok() { echo "ok    $1"; }
+note() { echo "note  $1"; }
+bad() {
+	echo "FAIL  $1"
+	[[ -z "${2:-}" ]] || echo "      fix: $2"
+	problems=$((problems + 1))
+}
+
+check_link() {
+	[[ "$(readlink "$2" 2>/dev/null)" == "$1" ]] && return
+	bad "not linked to the repo: ${2/#$HOME/~}" "${ROOT}/install.sh"
+}
+
+doctor_links() {
+	local before=$problems
+	each_link check_link "$ROOT"
+	[[ $problems -gt $before ]] || ok "links"
+}
+
+doctor_git() {
+	if git config user.email >/dev/null; then
+		ok "git email"
+	else
+		bad "git has no email" "git config --file ~/.local_gitconfig user.email you@example.com"
+	fi
+	if [[ "$(git -C "$ROOT" config core.hooksPath)" == ".githooks" ]]; then
+		ok "secret check before each commit"
+	else
+		bad "secret check before each commit is off" "git -C $ROOT config core.hooksPath .githooks"
+	fi
+}
+
+doctor_tmux() {
+	local missing="" plugin
+	while read -r plugin; do
+		[[ -d "${TMUX_PLUGINS}/${plugin##*/}" ]] || missing+=" ${plugin##*/}"
+	done < <(sed -nE "s/^set -g @plugin '([^']+)'.*/\1/p" "${ROOT}/apps/tmux/tmux.conf")
+	if [[ -z "$missing" ]]; then
+		ok "tmux plugins"
+	else
+		bad "tmux plugins missing:${missing}" "${TMUX_PLUGINS}/tpm/bin/install_plugins"
+	fi
+}
+
+doctor_nvim() {
+	local missing
+	if [[ ! -d "${NVIM_PLUGINS}/lazy.nvim" ]]; then
+		bad "nvim plugins are not installed" "nvim --headless '+Lazy! restore' +qa"
+		return
+	fi
+	missing="$(nvim --headless -c 'lua for name, plugin in vim.spairs(require("lazy.core.config").plugins) do if not plugin._.installed then io.stdout:write(name, " ") end end' +qa 2>/dev/null)"
+	if [[ -z "$missing" ]]; then
+		ok "nvim plugins"
+	else
+		bad "nvim plugins missing: ${missing}" "nvim --headless '+Lazy! restore' +qa"
+	fi
+}
+
+doctor_brew() {
+	local pending extra output
+	export HOMEBREW_NO_AUTO_UPDATE=1
+	output="$(brew bundle check --verbose --no-upgrade --file="${ROOT}/Brewfile" 2>&1)"
+	local satisfied=$?
+	pending="$(sed -nE 's/^→ [A-Za-z]+ (.*) needs to be (.*)\.$/\1 (not \2)/p' <<<"$output" | paste -sd, - | sed 's/,/, /g')"
+	if [[ $satisfied -eq 0 ]]; then
+		ok "Brewfile"
+	else
+		bad "in the Brewfile but not ready in Homebrew: ${pending:-$output}" "brew bundle install --file=${ROOT}/Brewfile"
+	fi
+	extra="$(brew bundle cleanup --file="${ROOT}/Brewfile" 2>/dev/null |
+		awk '/^Would /{casks = /uninstall casks/; next} casks && NF == 1' | paste -sd, - | sed 's/,/, /g')"
+	[[ -z "$extra" ]] || note "apps installed but not in the Brewfile: ${extra}"
+}
+
+doctor() {
+	doctor_links
+	doctor_git
+	doctor_tmux
+	doctor_nvim
+	doctor_brew
+	echo
+	[[ $problems -eq 0 ]] && echo "Everything is fine." && return
+	echo "Problems: ${problems}"
+	return 1
+}
+
+step() {
+	local name="$1"
+	shift
+	echo "==> ${name}"
+	"$@" && return
+	bad "$name"
+}
+
+update() {
+	if [[ -n "$(git -C "$ROOT" status --porcelain)" ]]; then
+		echo "You have uncommitted changes in ${ROOT}. Commit them first." >&2
+		return 1
+	fi
+	git -C "$ROOT" pull --ff-only || return 1
+	step "Homebrew" brew bundle install --file="${ROOT}/Brewfile"
+	step "Neovim plugins" nvim --headless "+Lazy! restore" +qa
+	step "tmux plugins" "${TMUX_PLUGINS}/tpm/bin/update_plugins" all
+	echo
+	[[ $problems -eq 0 ]] && echo "Updated." && return
+	echo "Steps that failed: ${problems}"
+	return 1
+}
+
+case "${1:-}" in
+doctor) doctor ;;
+update) update ;;
+check) "${ROOT}/scripts/check.sh" ;;
+*)
+	echo "Usage: dots doctor | update | check"
+	[[ "${1:-}" =~ ^(|-h|--help|help)$ ]]
+	;;
+esac

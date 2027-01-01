@@ -2,6 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/scripts/links.sh"
 
 function install_apps_with_brew() {
 	source "${SCRIPT_DIR}/brew.sh"
@@ -87,30 +88,14 @@ function create_symlinks() {
 		ln -sfn "$src" "$dest"
 	}
 
-	mkdir -p "${HOME}/.config"
+	mkdir -p "${HOME}/.config" "${HOME}/.local/bin"
 	mkdir -p "${HOME}/Library/Application Support/com.mitchellh.ghostty"
 	# Espanso NO crea estos directorios solo: sin ellos aborta al arrancar con
 	# "missing config directory".
 	mkdir -p "${HOME}/Library/Application Support/espanso/config"
 	mkdir -p "${HOME}/Library/Application Support/espanso/match"
 
-	link "${SCRIPT_DIR}/apps/zsh/zshrc"               "${HOME}/.zshrc"
-	link "${SCRIPT_DIR}/apps/zsh/p10k.zsh"            "${HOME}/.p10k.zsh"
-	# Enlazamos TODO ~/.config/nvim al repo para mantener lockfile + estructura
-	# completa y evitar estados mixtos (parte symlink, parte archivos sueltos).
-	link "${SCRIPT_DIR}/ides/nvim"                     "${HOME}/.config/nvim"
-	link "${SCRIPT_DIR}/apps/git/gitignore_global"    "${HOME}/.gitignore_global"
-	link "${SCRIPT_DIR}/apps/git/gitconfig"           "${HOME}/.gitconfig"
-	link "${SCRIPT_DIR}/ides/intellij/ideavimrc"      "${HOME}/.ideavimrc"
-	link "${SCRIPT_DIR}/apps/tmux/tmux.conf"          "${HOME}/.tmux.conf"
-	link "${SCRIPT_DIR}/apps/ghostty/config"          "${HOME}/Library/Application Support/com.mitchellh.ghostty/config"
-	# El match/ del repo se engancha como match/custom (no como match/ entero,
-	# porque espanso escribe dentro: match/packages, y sus paquetes no deben
-	# acabar en el repo). Espanso recorre match/ recursivamente y SÍ sigue
-	# symlinks de directorio — verificado con `espanso match list`. Ventaja:
-	# añadir un .yml nuevo al repo no obliga a tocar este script.
-	link "${SCRIPT_DIR}/apps/espanso/config/default.yml" "${HOME}/Library/Application Support/espanso/config/default.yml"
-	link "${SCRIPT_DIR}/apps/espanso/match"              "${HOME}/Library/Application Support/espanso/match/custom"
+	each_link link "$SCRIPT_DIR"
 }
 
 function install_tmux_plugins() {

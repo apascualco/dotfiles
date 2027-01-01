@@ -1,7 +1,8 @@
+window-show-tab-bar = auto
 font-family = "JetBrains Mono"
 font-style = Medium
-font-size = 14
-
+font-size = 17
 theme = light:Catppuccin Latte,dark:Catppuccin Mocha
-window-theme = auto
+shell-integration-features = cursor,sudo,title
+cursor-click-to-move = true
 keybind = shift+enter=text:\x1b\r

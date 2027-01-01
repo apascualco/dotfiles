@@ -9,7 +9,7 @@ trap 'rm -r "$LOGS"' EXIT
 
 check_shell() {
 	bash -n install.sh && bash -n brew.sh && bash -n installer &&
-		bash -n scripts/check.sh && bash -n .githooks/pre-commit &&
+		bash -n scripts/check.sh && bash -n scripts/links.sh && bash -n scripts/dots && bash -n .githooks/pre-commit &&
 		zsh -n apps/zsh/zshrc
 }
 
@@ -23,7 +23,7 @@ check_secrets() {
 }
 
 check_paths() {
-	! git grep -nE '/(Users|home)/[a-z]' -- apps ides install.sh installer brew.sh ':!apps/zsh/p10k.zsh'
+	! git grep -nE '/(Users|home)/[a-z]' -- apps ides scripts install.sh installer brew.sh ':!apps/zsh/p10k.zsh'
 }
 
 check_nvim() {
