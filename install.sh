@@ -113,6 +113,13 @@ function create_symlinks() {
 	link "${SCRIPT_DIR}/apps/espanso/match"              "${HOME}/Library/Application Support/espanso/match/custom"
 }
 
+function install_tmux_plugins() {
+	local tpm="${HOME}/.tmux/plugins/tpm"
+	command -v tmux >/dev/null 2>&1 || return 0
+	[[ -d "$tpm" ]] || git clone --depth=1 https://github.com/tmux-plugins/tpm "$tpm"
+	"$tpm/bin/install_plugins"
+}
+
 function configure_rectangle() {
 	# Rectangle guarda su configuración en un plist gestionado por cfprefsd, no
 	# en un fichero de texto: un symlink no sirve (macOS lo cachea y lo reescribe).
@@ -192,6 +199,11 @@ echo
 echo "🔗 Creating symlinks"
 echo "-------------------------------------------------"
 create_symlinks
+echo
+
+echo "🪟 Installing tmux plugins (TPM)"
+echo "-------------------------------------------------"
+install_tmux_plugins
 echo
 
 echo "🪟 Configuring Rectangle"
