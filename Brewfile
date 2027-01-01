@@ -1,9 +1,6 @@
 # Brewfile — instalado de forma idempotente con `brew bundle`.
 # Distingue brew/cask/tap correctamente (a diferencia de un script de `brew install`),
 # y reejecutar no reinstala lo que ya está presente.
-#
-# Regenerar una instantánea de lo instalado:
-#   brew bundle dump --force --describe --file ~/.dotfiles/Brewfile
 
 tap "go-gremlins/tap"
 tap "mongodb/brew"
@@ -34,6 +31,7 @@ brew "lazydocker"
 brew "tig"
 brew "yazi"
 brew "arp-scan"
+brew "bash"
 brew "cmu-pocketsphinx"
 brew "coreutils"
 brew "ed"
@@ -58,7 +56,7 @@ brew "speedtest-cli"
 brew "unar"
 brew "watch"
 brew "whisper.cpp"
-brew "xwmx/taps/nb"
+brew "xwmx/taps/nb", trusted: true
 brew "yt-dlp"
 brew "zoxide"
 
@@ -86,7 +84,7 @@ brew "fuseki"
 brew "gcc"
 brew "git-filter-repo"
 brew "git-lfs"
-brew "go-gremlins/tap/gremlins"
+brew "go-gremlins/tap/gremlins", trusted: true
 brew "grpcurl"
 brew "helm"
 brew "jflex"
@@ -98,7 +96,7 @@ brew "luarocks"
 brew "make"
 brew "mercurial"
 brew "mongodb-atlas-cli"
-brew "mongodb/brew/mongodb-database-tools"
+brew "mongodb/brew/mongodb-database-tools", trusted: true
 brew "ninja"
 brew "openapi-generator"
 brew "pkgconf"
@@ -114,10 +112,15 @@ brew "terraformer"
 brew "tfenv"
 brew "uv"
 brew "yarn"
+npm "aws-cdk"
+npm "npm-check-updates"
+uv "edge-tts"
+uv "jupytext"
 
 # ============================================================================
 # GUI apps (casks)
 # ============================================================================
+cask "alfred@5"
 cask "brave-browser"
 cask "chatgpt"
 cask "claude"
@@ -139,6 +142,7 @@ cask "textmate"
 cask "rectangle"
 cask "jordanbaird-ice"
 cask "espanso"
+mas "Slack", id: 803453959
 
 # ============================================================================
 # Fonts

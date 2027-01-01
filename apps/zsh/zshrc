@@ -248,11 +248,11 @@ alias lt='eza -T -L 2 --icons --color=always'
 # Text-to-Speech (edge-tts)
 # ============================================================================
 sES() {
-  /Library/Developer/CommandLineTools/usr/bin/python3 -m edge_tts --text "$*" --voice es-ES-AlvaroNeural --write-media /tmp/tts.mp3 && afplay /tmp/tts.mp3
+  edge-tts --text "$*" --voice es-ES-AlvaroNeural --write-media /tmp/tts.mp3 && afplay /tmp/tts.mp3
 }
 
 sEN() {
-  /Library/Developer/CommandLineTools/usr/bin/python3 -m edge_tts --text "$*" --voice en-GB-RyanNeural --write-media /tmp/tts.mp3 && afplay /tmp/tts.mp3
+  edge-tts --text "$*" --voice en-GB-RyanNeural --write-media /tmp/tts.mp3 && afplay /tmp/tts.mp3
 }
 
 # Ghostty shell integration (manual source — p10k instant prompt blocks auto-injection)

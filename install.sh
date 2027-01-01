@@ -11,7 +11,10 @@ function install_apps_with_brew() {
 function install_java() {
 	# sdkman; el zshrc ya lo sourcea, así que NO tocamos ~/.zshrc aquí
 	# (es un symlink al repo: un append lo habría corrompido).
-	[[ -d "$HOME/.sdkman" ]] || curl -s "https://get.sdkman.io" | bash
+	local modern_bash
+	modern_bash="$(brew --prefix)/bin/bash"
+	[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] || curl -fsSL "https://get.sdkman.io?rcupdate=false" | "$modern_bash"
+	"$modern_bash" "${SCRIPT_DIR}/scripts/java.sh"
 }
 
 function install_and_configure_zsh() {
@@ -49,6 +52,7 @@ function install_rust_tooling() {
 	command -v cargo >/dev/null 2>&1 || return 0
 	command -v cargo-llvm-cov >/dev/null 2>&1 || cargo install --locked cargo-llvm-cov
 	command -v cargo-machete >/dev/null 2>&1 || cargo install --locked cargo-machete
+	command -v mdbook >/dev/null 2>&1 || cargo install --locked mdbook
 	if command -v rustup >/dev/null 2>&1; then
 		rustup component add llvm-tools-preview
 	fi
@@ -150,74 +154,90 @@ function last_executions() {
 	[[ -d "$HOME/.cargo" ]] || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 }
 
+failed_steps=()
+
+function run_step() {
+	local status=0
+	set +e
+	(
+		set -e
+		"$@"
+	)
+	status=$?
+	set -e
+	[[ $status -eq 0 ]] && return 0
+	failed_steps+=("$1")
+	echo "  ⚠️  $1 failed, continuing"
+}
+
 echo "⚡ Installing apps with brew (Brewfile)!"
 echo "-------------------------------------------------"
-install_apps_with_brew
+run_step install_apps_with_brew
 echo
 
-echo "⚡ Installing Java runtime manager (sdkman)"
+echo "⚡ Installing Java, Gradle and Kotlin (sdkman)"
 echo "-------------------------------------------------"
-install_java
+run_step install_java
 echo
 
 echo "💻 Configuring ZSH (oh-my-zsh + powerlevel10k + plugins)"
 echo "-------------------------------------------------"
-install_and_configure_zsh
+run_step install_and_configure_zsh
 echo
 
 echo "💻 Preparing Neovim"
 echo "-------------------------------------------------"
-install_nvim_and_configure
+run_step install_nvim_and_configure
 echo
 
 echo "🧰 Installing Go tooling (gofumpt/goimports)"
 echo "-------------------------------------------------"
-install_go_tooling
+run_step install_go_tooling
 echo
 
 echo "🔗 Creating symlinks"
 echo "-------------------------------------------------"
-create_symlinks
+run_step create_symlinks
 echo
 
 echo "🪟 Installing tmux plugins (TPM)"
 echo "-------------------------------------------------"
-install_tmux_plugins
+run_step install_tmux_plugins
 echo
 
 echo "🪟 Configuring Rectangle"
 echo "-------------------------------------------------"
-configure_rectangle
+run_step configure_rectangle
 echo
 
 echo "⌨️  Registering espanso service"
 echo "-------------------------------------------------"
-configure_espanso
+run_step configure_espanso
 echo
 
 echo "🎁 Final steps (rust)"
 echo "-------------------------------------------------"
-last_executions
+run_step last_executions
 echo
 
-echo "🦀 Installing Rust tooling (cargo-llvm-cov/cargo-machete)"
+echo "🦀 Installing Rust tooling (cargo-llvm-cov/cargo-machete/mdbook)"
 echo "-------------------------------------------------"
-install_rust_tooling
+run_step install_rust_tooling
 echo
 
 echo "🛡️  Enabling git hooks (gitleaks)"
 echo "-------------------------------------------------"
-enable_git_hooks
+run_step enable_git_hooks
 echo
 
 echo "👤 Checking git identity"
 echo "-------------------------------------------------"
-configure_git_identity
+run_step configure_git_identity
 echo
 
 echo "🔎 Verifying Brewfile dependencies"
 echo "-------------------------------------------------"
-verify_installation
+run_step verify_installation
 echo
 
 echo "🔐 Pasos manuales pendientes (no automatizables)"
@@ -229,5 +249,11 @@ echo "   expande texto (arrancan, pero no hacen nada)."
 echo "   Después: open -a Rectangle && espanso start"
 echo "   Para copiar los ajustes de macOS (Dock, Finder, teclado): dots macos apply"
 echo
+
+if [[ ${#failed_steps[@]} -gt 0 ]]; then
+	echo "⚠️  Finished with errors in: ${failed_steps[*]}"
+	echo "   Fix them and run install.sh again: it only repeats what is missing."
+	exit 1
+fi
 
 echo "✅ Done. Abre una nueva terminal para cargar la configuración."

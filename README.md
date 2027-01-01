@@ -27,14 +27,15 @@ automáticamente en cada cambio.
 |---|---|
 | Terminal | Ghostty, zsh (oh-my-zsh, powerlevel10k), tmux |
 | Editor | Neovim: LSP, tests, cobertura y debug para Go, Rust, Python y Java |
-| Lenguajes | Go y Python (Homebrew), Java (sdkman), Rust (rustup) |
+| Lenguajes | Go y Python (Homebrew), Java 17, 21 y 25, Gradle y Kotlin (sdkman), Rust (rustup) |
 | Programas | Homebrew, declarados en el [`Brewfile`](./Brewfile) |
 | Productividad | Espanso ([snippets](./docs/espanso.md)) y Rectangle (ventanas) |
 | Tema | Catppuccin |
 
 ## Instalación
 
-Requiere un Mac con Apple Silicon.
+Requiere un Mac con Apple Silicon y la sesión iniciada en la App Store, desde
+donde se instala Slack.
 
 **Mac nuevo, sin Homebrew:**
 
@@ -49,7 +50,8 @@ git clone https://github.com/apascualco/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install.sh
 ```
 
-El instalador se puede repetir: solo añade lo que falta. Si ya existe un archivo
+El instalador se puede repetir: solo añade lo que falta. Si un paso falla,
+continúa con los demás y al final indica cuáles hay que revisar. Si ya existe un archivo
 de configuración, lo guarda en `~/.dotfiles-backup` antes de enlazar el del
 repositorio.
 
